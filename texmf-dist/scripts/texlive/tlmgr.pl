@@ -1006,7 +1006,7 @@ sub handle_execute_actions {
       # here we check whether an engine is updated
       my %foo = %{$::execute_actions{'enable'}{'formats'}{$m}};
       if (!defined($foo{'name'}) || !defined($foo{'engine'})) {
-        tlwarn("$prg: Very strange error, please report ", %foo);
+        tlwarn("$prg: Very strange error, please report to <tex-live\@tug.org> ", %foo);
       } else {
         $format_to_engine{$m} = $foo{'engine'};
         if ($foo{'name'} eq $foo{'engine'}) {
@@ -3428,7 +3428,7 @@ sub action_update {
         my %servers = repository_to_array($location);
         my $servers = join("\n ", values(%servers));
         tlwarn("$prg: inconsistency on (one of) the server(s): $servers\n");
-        tlwarn("$prg: tlp for package $pkg cannot be found, please report.\n");
+        tlwarn("$prg: tlp for package $pkg cannot be found, please report to <tex-live\@tug.org>.\n");
         $ret |= $F_WARNING;
         next;
       }
@@ -6901,7 +6901,7 @@ sub action_shell {
         my $guarantee = shift @_;
         @guarantee = @$guarantee;
       } elsif ($arg =~ m/^-/) {
-        print "ERROR unsupported prompt command, please report: $arg!\n";
+        print "ERROR unsupported prompt command, please report to <tex-live\@tug.org>: $arg!\n";
       } else {
         # only do allow for prompt rewriting in case of ! machine readable!
         if (!$::machinereadable) {
