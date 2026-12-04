@@ -25,6 +25,7 @@ $mirrors = {
       'https://mirrors.sjtug.sjtu.edu.cn/ctan/' => 1,
       'https://mirrors.sustech.edu.cn/CTAN/' => 1,
       'https://mirrors.tuna.tsinghua.edu.cn/CTAN/' => 1,
+      'https://mirrors.ustc.edu.cn/CTAN/' => 1,
     },
     'Hong Kong' => {
       'https://mirror-hk.koddos.net/CTAN/' => 1,
@@ -60,9 +61,6 @@ $mirrors = {
       'https://ctan.mirror.twds.com.tw/tex-archive/' => 1,
       'https://tw.mirrors.cicku.me/ctan/' => 1,
     },
-    'Thailand' => {
-      'https://mirror.kku.ac.th/CTAN/' => 1,
-    },
   },
   'Europe' => {
     'Austria' => {
@@ -89,7 +87,6 @@ $mirrors = {
       'https://mirror.5i.fi/tex-archive/' => 1,
       'https://mirror.download.org/ctan/' => 1,
       'https://www.nic.funet.fi/pub/TeX/CTAN/' => 1,
-      'https://www.texlive.info/CTAN/' => 1,
     },
     'France' => {
       'https://ctan.ceremade.dauphine.fr/' => 1,
@@ -102,7 +99,6 @@ $mirrors = {
       'https://mirrors.ircam.fr/pub/CTAN/' => 1,
     },
     'Germany' => {
-      'http://vesta.informatik.rwth-aachen.de/ftp/pub/mirror/ctan/' => 1,
       'https://ctan.ebinger.cc/tex-archive/' => 1,
       'https://ctan.joethei.xyz/' => 1,
       'https://ctan.kcvw.net/' => 1,
@@ -225,6 +221,9 @@ $mirrors = {
     },
     'Chile' => {
       'https://ctan.dcc.uchile.cl/' => 1,
+    },
+    'Dominican Republic' => {
+      'https://mirror.hiesoft.net/ctan/' => 1,
     },
   },
 };
