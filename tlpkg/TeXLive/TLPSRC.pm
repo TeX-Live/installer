@@ -227,7 +227,10 @@ sub from_file {
       push (@executes, $1) if ($1 ne "");
 
     } elsif ($line =~ /^(depend|hard)\s+(.*)$/) {
-      push (@depends, $2) if ($2 ne "");
+      if ($2) { # allow multiple
+        my @deps = split (" ", $2);
+        push (@depends, @deps);
+      }
 
     } elsif ($line =~ /^soft\s+(.*)$/) {
       ; # accept and ignore
@@ -916,16 +919,15 @@ packages.
 
 specifies the list of dependencies, which are just other package names.
 All the C<depend> lines contribute to the dependencies of the package.
-For example, C<latex.tlpsrc> contains (among others):
+For example, C<latex-bin.tlpsrc> contains (among others):
   
-  depend latexconfig
-  depend latex-fonts
+  depend latexconfig latex-fonts
   depend pdftex
 
-to ensure these packages are installed if the C<latex> package is.  The
-directive C<hard> is an alias for C<depend>, since that's we specified
-for the C<DEPENDS.txt> files package authors can provide; see
-L<https://www.tug.org/texlive/pkgcontrib.html#deps>.
+to ensure these packages are installed if the C<latex-bin> package is.  The
+directive C<hard> is an alias for C<depend>, since that's we allowed
+in the C<DEPENDS.txt> files that package authors can provide; see
+L<https://tug.org/texlive/pkgdepend.html>.
 
 =head2 C<execute>
 
