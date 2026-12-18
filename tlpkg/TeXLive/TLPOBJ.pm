@@ -276,35 +276,39 @@ sub _recompute_size {
 sub writeout {
   my $self = shift;
   # weird way to handle arguments, but keeping existing behavior
-  # of an optional fd.
-  my ($fd,$catonly) = (*STDOUT,0);
+  # of an optional fd and writing both regular and catalogue fields.
+  my ($fd,$catctrl) = (*STDOUT,"withcat");
   $fd = $_[0] if defined $_[0];
-  $catonly = $_[1] if defined $_[1];
+  $catctrl = $_[1] if defined $_[1];
   
   print $fd "name ", $self->name, "\n";
-  if (! $catonly) {
+  if ($catctrl ne "catonly") {
     print $fd "category ", $self->category, "\n";
     defined($self->{'revision'}) && print $fd "revision $self->{'revision'}\n";
-   }
+  }
 
-  defined($self->{'catalogue'}) && print $fd "catalogue $self->{'catalogue'}\n";
-  defined($self->{'shortdesc'}) && print $fd "shortdesc $self->{'shortdesc'}\n";
-  defined($self->{'license'}) && print $fd "license $self->{'license'}\n";
+  if ($catctrl ne "nocat") {
+    defined($self->{'catalogue'}) && print $fd "catalogue $self->{'catalogue'}\n";
+    defined($self->{'shortdesc'}) && print $fd "shortdesc $self->{'shortdesc'}\n";
+    defined($self->{'license'}) && print $fd "license $self->{'license'}\n";
+  }
 
-  if (! $catonly) {
+  if ($catctrl ne "catonly") {
     defined($self->{'relocated'}) && $self->{'relocated'} && print $fd "relocated 1\n";
   }
 
-  # don't want to use FileHandle.pm; see man perlform
-  #format_name $fd "multilineformat";
-  select((select($fd),$~ = "multilineformat")[0]);
-  $fd->format_lines_per_page (99999); # avoid pagination from format
-  if (defined($self->{'longdesc'})) {
-    $_tmp = "$self->{'longdesc'}"; # $_tmp is used in multilineformat
-    write $fd;  # use that multilineformat
+  if ($catctrl ne "nocat") {
+    # don't want to use FileHandle.pm; see man perlform
+    #format_name $fd "multilineformat";
+    select((select($fd),$~ = "multilineformat")[0]);
+    $fd->format_lines_per_page (99999); # avoid pagination from format
+    if (defined($self->{'longdesc'})) {
+      $_tmp = "$self->{'longdesc'}"; # $_tmp is used in multilineformat
+      write $fd;  # use that multilineformat
+    }
   }
 
- if (! $catonly) {
+ if ($catctrl ne "catonly") {
   if (defined($self->{'depends'})) {
     foreach (sort @{$self->{'depends'}}) { print $fd "depend $_\n"; }
   }
@@ -336,6 +340,13 @@ sub writeout {
     print $fd "docfiles size=$self->{'docsize'}\n";
     foreach my $f (sort @{$self->{'docfiles'}}) {
       print $fd " $f";
+      # These "details" and "language" values come from the Catalogue.
+      # Which means that even with the "nocat" control, the caller
+      # (namely tl-update-tlpdb) has to have read the Catalogue and set
+      # it all up. Which is a drag. But texdoc needs these values, and
+      # this way seems better than copying these lines to
+      # texlive-catalogue-only.tlpdb, so that then all the docfiles with
+      # these extra values are duplicated (and texdoc would have to change).
       if (defined($self->{'docfiledata'}{$f}{'details'})) {
         my $tmp = $self->{'docfiledata'}{$f}{'details'};
         #$tmp =~ s/\"/\\\"/g;
@@ -378,12 +389,14 @@ sub writeout {
       }
     }
   }
- } # end !catonly
+ } # end catctrl != "catonly"
 
-  # writeout all the catalogue keys
-  foreach my $k (sort keys %{$self->cataloguedata}) {
-    next if $k eq "date";
-    print $fd "catalogue-$k ", $self->cataloguedata->{$k}, "\n";
+  if ($catctrl ne "nocat") {
+    # writeout all the catalogue keys
+    foreach my $k (sort keys %{$self->cataloguedata}) {
+      next if $k eq "date";
+      print $fd "catalogue-$k ", $self->cataloguedata->{$k}, "\n";
+    }
   }
 }
 
@@ -1647,7 +1660,7 @@ which set or get the current value of the respective sizes. Note that also
 the C<binsize> function returns (and takes as argument) a hash with the
 architectures as keys, similar to the C<runfiles> functions (see above).
 
-Futhermore, if the tlpobj is contained ina tlpdb which describes a media
+Futhermore, if the tlpobj is contained in a tlpdb which describes a media
 where the files are distributed in packed format (usually as .tar.xz),
 there are 6 more possible keys:
 
@@ -1670,9 +1683,8 @@ The following functions can be called for a C<TLPOBJ> object:
 
 =item C<new>
 
-The constructor C<new> returns a new C<TLPSRC> object. The arguments
-to the C<new> constructor can be in the usual hash representation for
-the different keys above:
+returns a new C<TLPSRC> object. The arguments to the C<new> constructor
+can be in the usual hash representation for the different keys above:
 
   $tlpobj=TLPOBJ->new(name => "foobar", shortdesc => "The foobar package");
 
@@ -1692,17 +1704,21 @@ then returns after reading one tlpobj.
 
 Returns C<1> if it found a C<tlpobj>, otherwise C<0>.
 
-=item C<writeout([$filehandle[, $catonly]]>
+=item C<writeout([$filehandle[, $catctrl]]>
 
 writes the textual representation of the C<TLPOBJ> object to C<stdout>,
 or the filehandle if given:
 
   $tlpsrc->writeout;
   $tlpsrc->writeout(\*FILEHANDLE);
+  $tlpsrc->writeout(\*FILEHANDLE, $catctrl);
 
-If the C<$catonly> arg is true, write only the catalogue-related fields;
-for this, the C<$filehandle> must also be given.  This is used by the
-C<tl-dump-catalogue-as-tlpdb> script (q.v.).
+If the C<$catctrl> arg is present, the C<$filehandle> must also be
+given. If C<$catctrl> is the string <"catonly">, write only the
+catalogue-related fields; if it is the string C<"nocat">, write
+everything but the catalogue-related fields. These values are used by
+the C<tl-dump-catalogue-as-tlpdb> script and C<tl-update-tlpdb> scripts,
+respectively. See their documentation for more.
 
 =item C<writeout_simple>
 

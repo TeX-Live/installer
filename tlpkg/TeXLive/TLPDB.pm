@@ -504,7 +504,9 @@ sub merge_catalogue_data {
 =item C<< $tlpdb->writeout(FILEHANDLE) >>
 
 The C<writeout> function writes the database to C<STDOUT>, or 
-the file handle given as argument.
+the file handle given as argument. It passes the C<"nocat"> control
+string to L<TLPOBJ::writeout> so that Catalogue information will not be
+written.
 
 =cut
 
@@ -518,7 +520,7 @@ sub writeout {
   foreach (sort keys %{$self->{'tlps'}}) {
     TeXLive::TLUtils::dddebug("writeout: tlpname=$_  ",
                               $self->{'tlps'}{$_}->name, "\n");
-    $self->{'tlps'}{$_}->writeout($fd);
+    $self->{'tlps'}{$_}->writeout($fd, "nocat");
     print $fd "\n";
   }
 }

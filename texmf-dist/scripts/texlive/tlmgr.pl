@@ -8974,7 +8974,9 @@ package installed, showing the name and shortdesc. The B<--data> or
 B<--json> options can be used to output other information. The B<--list>
 option is ignored; if you want to see all the information about
 everything, look at the C<tlpkg/texlive.tlpdb> file itself. It is plain
-text and the format is self-evident.
+text and the format is self-evident. The Catalogue information, such as
+package descriptions, is in the sibling file
+C<texlive-catalogue-only.tlpdb>.
 
 =item B<--list>
 
