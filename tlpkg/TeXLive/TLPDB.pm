@@ -441,7 +441,7 @@ of the packages themselves.
 The operation is idempotent (the merge is done at most once), and it is
 not an error for the catalogue-only database to be absent: in that case
 nothing is merged and whatever catalogue data the main database already
-contains is used unchanged. For a virtual database only the C<main>
+contains is used unchanged. For a virtual database, only the C<main>
 member repository is enriched; sub-repositories keep whatever catalogue
 data they ship inline (or none), and no catalogue-only database is
 fetched for them.
@@ -501,12 +501,15 @@ sub merge_catalogue_data {
 
 =item C<< $tlpdb->writeout >>
 
-=item C<< $tlpdb->writeout(FILEHANDLE) >>
+=item C<< $tlpdb->writeout([\*FILEHANDLE[, $CATCTRL]]) >>
 
-The C<writeout> function writes the database to C<STDOUT>, or 
-the file handle given as argument. It passes the C<"nocat"> control
-string to L<TLPOBJ::writeout> so that Catalogue information will not be
-written.
+The C<writeout> function writes the database to C<STDOUT>, or the file
+handle given as argument. It passes the C<$catctrl> control string to
+L<TLPOBJ::writeout> (q.v.); C<"nocat"> by default, so that Catalogue
+information (C<shortdesc>, C<longdesc>, C<catalogue-*>, etc.) is not written.
+Other possible C<$CATCTRL> strings are C<"withcat"> to write both
+non-Catalogue and Catalogue data, and C<"catonly">, to write only the
+Catalogue data.
 
 =cut
 
@@ -516,11 +519,16 @@ sub writeout {
     tlwarn("TLPDB: cannot writeout a virtual tlpdb\n");
     return 0;
   }
-  my $fd = (@_ ? $_[0] : *STDOUT);
+  # weird way to handle arguments, but keeping existing behavior
+  # of an optional fd and writing either regular or catalogue or both fields.
+  my ($fd,$catctrl) = (*STDOUT,"nocat");
+  $fd = $_[0] if defined $_[0];
+  $catctrl = $_[1] if defined $_[1];
+
   foreach (sort keys %{$self->{'tlps'}}) {
     TeXLive::TLUtils::dddebug("writeout: tlpname=$_  ",
                               $self->{'tlps'}{$_}->name, "\n");
-    $self->{'tlps'}{$_}->writeout($fd, "nocat");
+    $self->{'tlps'}{$_}->writeout($fd, $catctrl);
     print $fd "\n";
   }
 }

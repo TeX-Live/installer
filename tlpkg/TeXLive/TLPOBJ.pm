@@ -276,7 +276,7 @@ sub _recompute_size {
 sub writeout {
   my $self = shift;
   # weird way to handle arguments, but keeping existing behavior
-  # of an optional fd and writing both regular and catalogue fields.
+  # of an optional fd and writing either regular or catalogue or both fields.
   my ($fd,$catctrl) = (*STDOUT,"withcat");
   $fd = $_[0] if defined $_[0];
   $catctrl = $_[1] if defined $_[1];
@@ -294,7 +294,8 @@ sub writeout {
   }
 
   if ($catctrl ne "catonly") {
-    defined($self->{'relocated'}) && $self->{'relocated'} && print $fd "relocated 1\n";
+    defined($self->{'relocated'})
+    && $self->{'relocated'} && print $fd "relocated 1\n";
   }
 
   if ($catctrl ne "nocat") {
@@ -1716,9 +1717,11 @@ or the filehandle if given:
 If the C<$catctrl> arg is present, the C<$filehandle> must also be
 given. If C<$catctrl> is the string <"catonly">, write only the
 catalogue-related fields; if it is the string C<"nocat">, write
-everything but the catalogue-related fields. These values are used by
-the C<tl-dump-catalogue-as-tlpdb> script and C<tl-update-tlpdb> scripts,
-respectively. See their documentation for more.
+everything but the catalogue-related fields; if it is the string
+C<"withcat">, write both. The first two values are used by the
+C<tl-dump-catalogue-as-tlpdb> script and C<tl-update-tlpdb> scripts,
+respectively, and C<"withcat"> is used by the C<dump-tlpdb> action in
+C<tlmgr>. See their documentation for more.
 
 =item C<writeout_simple>
 

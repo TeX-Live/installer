@@ -170,7 +170,7 @@ my %action_specification = (
     "function" => \&action_conf
   },
   "dump-tlpdb" => { 
-    "options"  => { local => 1, remote => 1, json => 1 },
+    "options"  => { local => 1, remote => 1, json => 1, catalogue => "=s" },
     "run-post" => 0,
     "function" => \&action_dumptlpdb
   },
@@ -1720,27 +1720,45 @@ sub action_dumptlpdb {
   # we are basically doing machine-readable output.
   my $savemr = $::machinereadable;
   $::machinereadable = 1;
-  
+
+  my $catctrl;
+  if (! $opts{"catalogue"}) {
+    $catctrl = "withcat";
+  } elsif ($opts{"catalogue"} eq "include") {
+    $catctrl = "withcat";
+  } elsif ($opts{"catalogue"} eq "omit") {
+    $catctrl = "nocat";
+  } elsif ($opts{"catalogue"} eq "only") {
+    $catctrl = "catonly";
+  } else {
+    tlwarn("$prg dump-tlpdb: --catalogue value must be include/omit/only, "
+           . "not: $opts{catalogue}\n");
+    return ($F_ERROR);
+  }
+
   if ($opts{"local"} && !$opts{"remote"}) {
+    $localtlpdb->merge_catalogue_data ();
     if ($opts{"json"}) {
       print $localtlpdb->as_json;
     } else {
       # for consistency we write out the location of the installation,
       # too, in the same format as when dumping the remote tlpdb
       print "location-url\t", $localtlpdb->root, "\n";
-      $localtlpdb->writeout;
+      $localtlpdb->writeout (undef, $catctrl);
     }
 
   } elsif ($opts{"remote"} && !$opts{"local"}) {
     init_tlmedia_or_die(1);
+    $remotetlpdb->merge_catalogue_data ();
     if ($opts{"json"}) {
       print $remotetlpdb->as_json;
     } else {
-      $remotetlpdb->writeout;
+      $remotetlpdb->writeout (undef, $catctrl);
     }
 
   } else {
-    tlwarn("$prg dump-tlpdb: need exactly one of --local and --remote.\n");
+    tlwarn("$prg dump-tlpdb: need exactly one of --local and --remote, "
+           . "not: @::SAVEDARGV\n");
     return ($F_ERROR);
   }
   
@@ -8789,6 +8807,20 @@ Dump the remote TLPDB.
 Instead of dumping the actual content, the database is dumped as
 JSON. For the format of JSON output see C<tlpkg/doc/json-formats.txt>,
 format definition C<TLPDB>.
+
+=item B<--catalogue=include|omit|only>
+
+Specifies the inclusion of Catalogue data in the output: if C<include>,
+both the standard TLPDB and Catalogue data are output; if C<omit>, only
+the TLPDB data is output and the Catalogue data is omitted; if C<only>,
+the TLPDB data is omitted and only the Catalogue data is output.
+
+As of December 2026, the Catalogue data is stored in a separate TLPDB
+file, C<tlpkg/texlive-catalogue-only.tlpdb> (distributed in the
+C<texlive-scripts> package), sibling to the main C<tlpkg/texlive.tlpdb>.
+
+Catalogue data will not be loaded from a network-based or virtual TLPDB
+in any case.
 
 =back
 
