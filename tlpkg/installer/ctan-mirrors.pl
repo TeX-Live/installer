@@ -92,6 +92,7 @@ $mirrors = {
       'https://mirror.5i.fi/tex-archive/' => 1,
       'https://mirror.download.org/ctan/' => 1,
       'https://www.nic.funet.fi/pub/TeX/CTAN/' => 1,
+      'https://www.texlive.info/CTAN/' => 1,
     },
     'France' => {
       'https://ctan.ceremade.dauphine.fr/' => 1,
