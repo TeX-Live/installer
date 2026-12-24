@@ -8818,9 +8818,15 @@ the TLPDB data is omitted and only the Catalogue data is output.
 As of December 2026, the Catalogue data is stored in a separate TLPDB
 file, C<tlpkg/texlive-catalogue-only.tlpdb> (distributed in the
 C<texlive-scripts> package), sibling to the main C<tlpkg/texlive.tlpdb>.
+installer in one tlpdb file seems the best option.
 
 Catalogue data will not be loaded from a network-based or virtual TLPDB
 in any case.
+
+As a small exception, the Catalogue information is always written for
+collection-* and scheme-* packages. Users need to see those descriptions
+when running the installer, and keeping all the information necessary
+for the installer in one tlpdb file seems the best option.
 
 =back
 

@@ -281,6 +281,10 @@ sub writeout {
   $fd = $_[0] if defined $_[0];
   $catctrl = $_[1] if defined $_[1];
   
+  # Override passed "nocat" for collections and schemes; see pod.
+  $catctrl = "withcat"
+    if ($self->name =~ /^(collection|scheme)-/ && $catctrl eq "nocat");
+  
   print $fd "name ", $self->name, "\n";
   if ($catctrl ne "catonly") {
     print $fd "category ", $self->category, "\n";
@@ -1722,6 +1726,9 @@ C<"withcat">, write both. The first two values are used by the
 C<tl-dump-catalogue-as-tlpdb> script and C<tl-update-tlpdb> scripts,
 respectively, and C<"withcat"> is used by the C<dump-tlpdb> action in
 C<tlmgr>. See their documentation for more.
+
+Exception: the Catalogue information is always written for collection-*
+and scheme-* packages, so the installer can provide it to users.
 
 =item C<writeout_simple>
 
