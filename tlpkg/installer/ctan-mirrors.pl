@@ -88,10 +88,10 @@ $mirrors = {
       'https://mirror.5i.fi/tex-archive/' => 1,
       'https://mirror.download.org/ctan/' => 1,
       'https://www.nic.funet.fi/pub/TeX/CTAN/' => 1,
+      'https://www.texlive.info/CTAN/' => 1,
     },
     'France' => {
       'https://ctan.ceremade.dauphine.fr/' => 1,
-      'https://ctan.mines-albi.fr/' => 1,
       'https://ctan.sw-servers.net/' => 1,
       'https://ctan.tetaneutral.net/' => 1,
       'https://distrib-coffee.ipsl.jussieu.fr/pub/mirrors/ctan/' => 1,
@@ -161,7 +161,6 @@ $mirrors = {
     },
     'Spain' => {
       'https://ctan.fisiquimicamente.com/' => 1,
-      'https://ctan.javinator9889.com/' => 1,
       'https://mist.dsic.upv.es/tex-archive/' => 1,
       'https://softlibre.unizar.es/tex-archive/' => 1,
     },
